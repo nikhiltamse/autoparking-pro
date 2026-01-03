@@ -16,6 +16,8 @@ import '../../core/utils/date_time_utils.dart';
 import 'vehicle_selection_screen.dart';
 import 'my_vehicles_screen.dart';
 import 'profile_screen.dart';
+import 'guest_parking_screen.dart';
+import 'parking_history_screen.dart';
 
 /// Main dashboard screen
 class DashboardScreen extends StatefulWidget {
@@ -462,7 +464,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               subtitle: 'Quick drops',
               gradient: AppColors.successGradient,
               onTap: () {
-                // TODO: Navigate to guest parking
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const GuestParkingScreen(),
+                  ),
+                );
               },
             ),
             _buildQuickActionCard(
@@ -473,7 +480,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
               ),
               onTap: () {
-                // TODO: Navigate to history
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ParkingHistoryScreen(),
+                  ),
+                );
               },
             ),
           ],
