@@ -6,6 +6,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
 import '../../presentation/providers/auth_provider.dart';
 import 'auth/welcome_screen.dart';
+import 'dashboard_screen.dart';
 
 /// Splash screen with animated logo
 class SplashScreen extends StatefulWidget {
@@ -36,12 +37,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     // Navigate to appropriate screen
     if (authProvider.isAuthenticated) {
-      // TODO: Navigate to dashboard when ready
-      // Navigator.of(context).pushReplacement(
-      //   MaterialPageRoute(builder: (_) => const DashboardScreen()),
-      // );
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+        MaterialPageRoute(builder: (_) => const DashboardScreen()),
       );
     } else {
       Navigator.of(context).pushReplacement(

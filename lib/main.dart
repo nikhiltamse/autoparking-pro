@@ -9,6 +9,8 @@ import 'data/services/auth_service.dart';
 import 'data/services/storage_service.dart';
 import 'data/services/biometric_service.dart';
 import 'presentation/providers/auth_provider.dart';
+import 'presentation/providers/vehicle_provider.dart';
+import 'presentation/providers/parking_provider.dart';
 import 'presentation/screens/splash_screen.dart';
 
 void main() async {
@@ -67,9 +69,12 @@ class MyApp extends StatelessWidget {
             biometricService: biometricService,
           ),
         ),
-        // TODO: Add more providers
-        // ChangeNotifierProvider(create: (_) => ParkingProvider()),
-        // ChangeNotifierProvider(create: (_) => VehicleProvider()),
+        ChangeNotifierProvider(
+          create: (_) => VehicleProvider(apiService: apiService),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => ParkingProvider(apiService: apiService),
+        ),
       ],
       child: MaterialApp(
         title: AppConstants.appName,
