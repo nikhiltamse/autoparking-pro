@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/utils/validators.dart';
+import '../../providers/auth_provider.dart';
 
 /// Register screen - Coming soon
 class RegisterScreen extends StatefulWidget {
@@ -21,7 +24,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   final _inviteCodeController = TextEditingController();
   bool _obscurePassword = true;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -33,8 +35,66 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  Future<void> _handleRegister() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.register(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
+      name: _nameController.text.trim(),
+      phone: _phoneController.text.trim(),
+      inviteCode: _inviteCodeController.text.trim(),
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      // TODO: Navigate to dashboard
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Registration successful! Dashboard coming soon...'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Registration failed'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.signInWithGoogle();
+
+    if (!mounted) return;
+
+    if (success) {
+      // TODO: Navigate to dashboard
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Google sign in successful!'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Google sign in failed'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+    
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -82,6 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             labelText: 'Full Name',
                             prefixIcon: Icon(Icons.person_outlined),
                           ),
+                          validator: Validators.validateName,
                         ),
                         const SizedBox(height: AppConstants.spacingL),
                         
@@ -96,6 +157,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
+                          validator: Validators.validateEmail,
                         ),
                         const SizedBox(height: AppConstants.spacingL),
                         
@@ -110,6 +172,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             labelText: 'Phone Number',
                             prefixIcon: Icon(Icons.phone_outlined),
                           ),
+                          validator: Validators.validatePhone,
                         ),
                         const SizedBox(height: AppConstants.spacingL),
                         
@@ -136,6 +199,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               },
                             ),
                           ),
+                          validator: Validators.validatePassword,
                         ),
                         const SizedBox(height: AppConstants.spacingL),
                         
@@ -150,6 +214,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             prefixIcon: Icon(Icons.confirmation_number_outlined),
                             hintText: 'Required for registration',
                           ),
+                          validator: Validators.validateInviteCode,
                         ),
                       ],
                     ),
@@ -159,11 +224,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   // Register Button
                   GradientButton(
                     text: 'CREATE ACCOUNT',
-                    onPressed: () {
-                      // TODO: Implement registration
-                    },
+                    onPressed: _handleRegister,
                     width: double.infinity,
-                    isLoading: _isLoading,
+                    isLoading: authProvider.isLoading,
                   ),
                   const SizedBox(height: AppConstants.spacingXL),
                   
@@ -187,9 +250,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   
                   // Google Sign In
                   OutlinedButton.icon(
-                    onPressed: () {
-                      // TODO: Implement Google Sign In
-                    },
+                    onPressed: authProvider.isLoading ? null : _handleGoogleSignIn,
                     icon: const Icon(Icons.g_mobiledata, size: 32),
                     label: const Text('Continue with Google'),
                     style: OutlinedButton.styleFrom(
