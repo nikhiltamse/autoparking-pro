@@ -13,6 +13,9 @@ import '../providers/parking_provider.dart';
 import '../providers/vehicle_provider.dart';
 import '../../data/models/parking_session.dart';
 import '../../core/utils/date_time_utils.dart';
+import 'vehicle_selection_screen.dart';
+import 'my_vehicles_screen.dart';
+import 'profile_screen.dart';
 
 /// Main dashboard screen
 class DashboardScreen extends StatefulWidget {
@@ -86,7 +89,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     IconButton(
                       icon: const Icon(Icons.person_outlined),
                       onPressed: () {
-                        // TODO: Navigate to profile
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const ProfileScreen(),
+                          ),
+                        );
                       },
                     ),
                   ],
@@ -390,7 +398,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
       message: 'You don\'t have any vehicles parked.\nTap below to park your car.',
       actionText: 'PARK NOW',
       onAction: () {
-        // TODO: Navigate to park car screen
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const VehicleSelectionScreen(),
+          ),
+        );
       },
     )
         .animate()
@@ -421,7 +434,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               subtitle: 'Start parking',
               gradient: AppColors.primaryGradient,
               onTap: () {
-                // TODO: Navigate to park car
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const VehicleSelectionScreen(),
+                  ),
+                );
               },
             ),
             _buildQuickActionCard(
@@ -430,7 +448,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               subtitle: '${vehicleProvider.vehicles.length} vehicles',
               gradient: AppColors.secondaryGradient,
               onTap: () {
-                // TODO: Navigate to vehicles
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const MyVehiclesScreen(),
+                  ),
+                );
               },
             ),
             _buildQuickActionCard(
