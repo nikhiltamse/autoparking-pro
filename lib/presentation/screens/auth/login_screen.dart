@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/widgets/gradient_button.dart';
 import '../../../core/widgets/glass_card.dart';
+import '../../../core/utils/validators.dart';
+import '../../providers/auth_provider.dart';
 
 /// Login screen - Coming soon
 class LoginScreen extends StatefulWidget {
@@ -18,7 +21,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -27,8 +29,108 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  Future<void> _handleLogin() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.loginWithEmail(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      // TODO: Navigate to dashboard
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Login successful! Dashboard coming soon...'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Login failed'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.signInWithGoogle();
+
+    if (!mounted) return;
+
+    if (success) {
+      // TODO: Navigate to dashboard
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Google sign in successful!'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(authProvider.errorMessage ?? 'Google sign in failed'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleBiometricAuth() async {
+    final authProvider = context.read<AuthProvider>();
+    
+    if (!authProvider.isBiometricAvailable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Biometric authentication not available'),
+          backgroundColor: AppColors.warning,
+        ),
+      );
+      return;
+    }
+
+    if (!authProvider.isBiometricEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enable biometric auth in settings'),
+          backgroundColor: AppColors.warning,
+        ),
+      );
+      return;
+    }
+
+    final success = await authProvider.authenticateWithBiometric();
+
+    if (!mounted) return;
+
+    if (success) {
+      // TODO: Navigate to dashboard
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Biometric authentication successful!'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Biometric authentication failed'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+    
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
@@ -77,6 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
+                          validator: Validators.validateEmail,
                         ),
                         const SizedBox(height: AppConstants.spacingL),
                         
@@ -103,6 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               },
                             ),
                           ),
+                          validator: (value) => Validators.validateRequired(value, 'Password'),
                         ),
                         const SizedBox(height: AppConstants.spacingM),
                         
@@ -129,11 +233,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   // Login Button
                   GradientButton(
                     text: 'SIGN IN',
-                    onPressed: () {
-                      // TODO: Implement login
-                    },
+                    onPressed: _handleLogin,
                     width: double.infinity,
-                    isLoading: _isLoading,
+                    isLoading: authProvider.isLoading,
                   ),
                   const SizedBox(height: AppConstants.spacingXL),
                   
@@ -157,9 +259,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   
                   // Google Sign In
                   OutlinedButton.icon(
-                    onPressed: () {
-                      // TODO: Implement Google Sign In
-                    },
+                    onPressed: authProvider.isLoading ? null : _handleGoogleSignIn,
                     icon: const Icon(Icons.g_mobiledata, size: 32),
                     label: const Text('Continue with Google'),
                     style: OutlinedButton.styleFrom(
@@ -169,16 +269,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppConstants.spacingM),
                   
                   // Biometric
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      // TODO: Implement biometric auth
-                    },
-                    icon: const Icon(Icons.fingerprint),
-                    label: const Text('Use Biometric'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 56),
+                  if (authProvider.isBiometricAvailable)
+                    OutlinedButton.icon(
+                      onPressed: authProvider.isLoading ? null : _handleBiometricAuth,
+                      icon: const Icon(Icons.fingerprint),
+                      label: const Text('Use Biometric'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 56),
+                      ),
                     ),
-                  ),
                   const SizedBox(height: AppConstants.spacingXXL),
                   
                   // Register Link

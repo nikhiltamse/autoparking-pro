@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
+import '../../presentation/providers/auth_provider.dart';
 import 'auth/welcome_screen.dart';
 
 /// Splash screen with animated logo
@@ -26,16 +28,26 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
-    // TODO: Check auth status
-    // final authProvider = context.read<AuthProvider>();
-    // final isLoggedIn = authProvider.currentUser != null;
+    // Check auth status
+    final authProvider = context.read<AuthProvider>();
+    await authProvider.checkAuthStatus();
+
+    if (!mounted) return;
 
     // Navigate to appropriate screen
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => const WelcomeScreen(),
-      ),
-    );
+    if (authProvider.isAuthenticated) {
+      // TODO: Navigate to dashboard when ready
+      // Navigator.of(context).pushReplacement(
+      //   MaterialPageRoute(builder: (_) => const DashboardScreen()),
+      // );
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+      );
+    } else {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+      );
+    }
   }
 
   @override
